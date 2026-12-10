@@ -7,6 +7,10 @@
   --line: #d9d7d2;
   --line-dark: #2c2a28;
   --ember: #ff7a1a;
+  /* curva suave en S que usan la ventana de carga, los saltos del menú y la foto que crece */
+  --ease-window: cubic-bezier(0.76, 0, 0.24, 1);
+  /* curva con un pequeño rebote */
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 @theme inline {
@@ -20,15 +24,31 @@
   --font-mono: var(--font-mono-text);
 }
 
+/* Scroll suave (Lenis) */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
 html {
-  scroll-behavior: smooth;
+  background: var(--night);
 }
 
 body {
-  background: var(--bone);
+  overflow-x: clip;
   color: var(--night);
   font-family: var(--font-display), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+}
+
+#page {
+  background: var(--bone);
 }
 
 :focus-visible {
@@ -39,7 +59,7 @@ body {
 /* Etiquetas pequeñas tipo técnico */
 .label {
   font-family: var(--font-mono-text), ui-monospace, monospace;
-  font-size: 0.72rem;
+  font-size: clamp(0.72rem, 0.64rem + 0.14vw, 0.8rem);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   line-height: 1.5;
@@ -52,56 +72,209 @@ body {
   letter-spacing: -0.02em;
 }
 
+/* ───── Escala tipográfica: pocos tamaños, siempre los mismos ─────
+   Cada nivel crece con la pantalla y se detiene en un máximo, para que en
+   monitores anchos los textos no se desproporcionen. */
+
+.t-giant {
+  /* palabras gigantes: Servicios, Contacto, nombre del pie */
+  font-size: clamp(3.4rem, 12.6vw, 14rem);
+  line-height: 0.84;
+  letter-spacing: -0.035em;
+}
+.t-name {
+  /* nombre de la portada: cabe entero en la columna clara */
+  font-size: clamp(3rem, 6.2vw, 7.75rem);
+  line-height: 0.86;
+  letter-spacing: -0.03em;
+}
+.t-title {
+  /* títulos de sección */
+  font-size: clamp(2.3rem, 4.2vw, 4.6rem);
+  line-height: 0.9;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.t-phrase {
+  /* frase de enfoque */
+  font-size: clamp(1.6rem, 3.05vw, 3.5rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.t-sub {
+  /* títulos de tarjetas y filas */
+  font-size: clamp(1.3rem, 1.75vw, 2rem);
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.t-body {
+  font-size: clamp(0.98rem, 0.9rem + 0.18vw, 1.12rem);
+  line-height: 1.6;
+}
+
+/* ───── Entrada de la web: una ventana nace donde va el menú y crece ───── */
+@keyframes page-open {
+  from {
+    clip-path: inset(16px calc(50% - 110px) calc(100% - 58px) calc(50% - 110px) round 999px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 0);
+  }
+}
+.page-open {
+  animation: page-open 1.25s var(--ease-window) 0.15s both;
+}
+
+@keyframes nav-in {
+  from {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.9);
+  }
+}
+.nav-in {
+  animation: nav-in 0.8s var(--ease-pop) 1.25s both;
+}
+
+/* ───── Salto del menú: la sección de destino crece desde la barra del menú ───── */
+::view-transition-old(root) {
+  animation: none;
+}
+::view-transition-new(root) {
+  animation: vt-window 1.05s var(--ease-window) both;
+}
+@keyframes vt-window {
+  from {
+    clip-path: inset(var(--vt-top, 16px) var(--vt-right, 40%) var(--vt-bottom, 90%) var(--vt-left, 40%) round 22px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 0);
+  }
+}
+
+/* ───── Botones: letras que ruedan desde el centro ───── */
+.roll {
+  display: inline-flex;
+}
+.roll-c {
+  display: inline-block;
+  overflow: hidden;
+  height: 1.2em;
+  line-height: 1.2em;
+  vertical-align: top;
+}
+.roll-c > span {
+  display: block;
+  white-space: pre;
+  transition: transform 0.7s cubic-bezier(0.34, 1.42, 0.5, 1);
+  transition-delay: var(--d, 0ms);
+}
+.roll-c > span > span {
+  display: block;
+  height: 1.2em;
+}
+.roll-host:hover .roll-c > span,
+.roll-host:focus-visible .roll-c > span {
+  transform: translateY(-1.2em);
+}
+@keyframes roll-flash {
+  from {
+    color: var(--ember);
+  }
+}
+.roll-host:not(.roll-noflash):hover .roll-c > span > span:last-child {
+  animation: roll-flash 0.3s linear var(--d, 0ms) both;
+}
+
+/* ───── Píldoras que crecen con rebote ───── */
+.pop {
+  transition: transform 0.55s var(--ease-pop);
+}
+.pop:hover {
+  transform: scale(1.06);
+}
+
+/* ───── Flecha que sale por la derecha y entra otra por la izquierda ───── */
+@keyframes arrow-swap {
+  0% {
+    transform: translateX(0);
+  }
+  45% {
+    transform: translateX(170%);
+  }
+  45.01% {
+    transform: translateX(-170%);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+.arrow-swap {
+  animation: arrow-swap 0.62s var(--ease-window);
+}
+
 /* Entrada del nombre en la portada */
 @keyframes rise {
-  from { transform: translateY(110%); }
-  to { transform: translateY(0); }
+  from {
+    transform: translateY(110%) rotate(3deg);
+  }
+  to {
+    transform: translateY(0);
+  }
 }
-.rise { display: block; animation: rise 1s cubic-bezier(0.2, 0.75, 0.15, 1) both; }
-.rise-2 { animation-delay: 0.1s; }
-.rise-3 { animation-delay: 0.2s; }
-
-/* Brillo naranja que respira en la portada */
-@keyframes breathe {
-  0%, 100% { opacity: 0.85; transform: translateX(-50%) scale(1); }
-  50% { opacity: 1; transform: translateX(-50%) scale(1.08); }
+.rise {
+  display: block;
+  transform-origin: 0 100%;
+  animation: rise 1s cubic-bezier(0.16, 1, 0.3, 1) 1.1s both;
 }
-.glow { animation: breathe 7s ease-in-out infinite; }
-
-/* Retrato que se acerca lento */
-@keyframes slowzoom {
-  from { transform: scale(1.08); }
-  to { transform: scale(1); }
-}
-.slowzoom { animation: slowzoom 2.4s cubic-bezier(0.2, 0.7, 0.1, 1) both; }
-
-/* Cinta de marcas */
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-.marquee { animation: marquee 38s linear infinite; }
-
-/* Botón con letras que ruedan */
-.roll { display: inline-flex; overflow: hidden; }
-.roll > span {
-  display: inline-block;
-  white-space: pre;
-  transition: transform 0.45s cubic-bezier(0.6, 0, 0.2, 1);
-  text-shadow: 0 1.3em currentColor;
-}
-.roll-host:hover .roll > span,
-.roll-host:focus-visible .roll > span {
-  transform: translateY(-1.3em);
+.rise-2 {
+  animation-delay: 1.2s;
 }
 
-/* Aparición al entrar en pantalla */
-.reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.2, 0.7, 0.1, 1); }
-.reveal.in { opacity: 1; transform: none; }
+/* Con la galería de videos abierta, el título se aparta */
+.best-title {
+  transition: opacity 0.45s ease, transform 0.6s var(--ease-window), filter 0.45s ease;
+}
+html[data-gallery] .best-title {
+  opacity: 0;
+  transform: translateY(-24px);
+  filter: blur(8px);
+}
+
+/* Brillo de tarjetas de cristal */
+.glass {
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(22px) saturate(1.3);
+  -webkit-backdrop-filter: blur(22px) saturate(1.3);
+}
+.glass-dark {
+  background: rgba(22, 21, 20, 0.55);
+  backdrop-filter: blur(22px) saturate(1.2);
+  -webkit-backdrop-filter: blur(22px) saturate(1.2);
+}
+/* En el móvil la tarjeta tapa la palabra gigante: más opaca para leerse bien */
+@media (max-width: 767px) {
+  .glass {
+    background: rgba(255, 255, 255, 0.84);
+  }
+  .glass-dark {
+    background: rgba(22, 21, 20, 0.74);
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .rise, .glow, .slowzoom, .marquee { animation: none; }
-  .roll > span { transition: none; }
-  .reveal { opacity: 1; transform: none; transition: none; }
+  .page-open,
+  .nav-in,
+  .rise,
+  .arrow-swap {
+    animation: none;
+  }
+  .roll-c > span,
+  .pop {
+    transition: none;
+  }
+  ::view-transition-new(root) {
+    animation: none;
+  }
 }

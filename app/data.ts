@@ -22,9 +22,15 @@ export const perfil = {
   ],
 };
 
-// Frase grande de "Sobre mí": se ilumina palabra por palabra al bajar.
-export const sobreMi =
-  'Filmo y edito videos que hacen que la gente deje de deslizar. Trabajo desde Santa Cruz con marcas, restaurantes, hoteles y emprendedores que quieren contar algo de verdad en TikTok, Instagram y YouTube.';
+// Frase grande que se ilumina palabra por palabra después de la portada.
+export const enfoque =
+  'Filmo y edito videos que hacen que la gente deje de deslizar, para que tu marca cuente algo de verdad.';
+
+// Texto del panel "Sobre mí" (aparece cuando la foto crece a pantalla completa).
+export const sobreMi = [
+  'Soy Rodrigo, filmmaker y editor de video en Santa Cruz, Bolivia. Trabajo con marcas, restaurantes, hoteles y emprendedores que quieren contar algo de verdad en TikTok, Instagram y YouTube.',
+  'Grabo, edito y creo videos con IA, en persona o en remoto. También vengo de la ingeniería eléctrica.',
+];
 
 // Mazo de "Mejores videos". El primero es el que aparece adelante.
 export const videos = [
@@ -44,7 +50,7 @@ export const videos = [
   { marca: 'Moon', tipo: 'Video con IA', src: '/Media/Moon.mp4' },
 ];
 
-// Nombres que pasan en la cinta inclinada.
+// Nombres que giran en el anillo 3D.
 export const marcas = [
   'Gran Hotel Santa Cruz',
   'Mojito Resto Bar',
@@ -66,50 +72,85 @@ export const trabajos = [
   { marca: 'Bliss Spa', detalle: 'Campañas audiovisuales' },
 ];
 
+// "media" es el video que se ve en la tarjeta de cada servicio.
 export const servicios = [
   {
     titulo: 'Contenido para redes',
     texto:
       'Reels, TikToks y anuncios verticales con ritmo, subtítulos animados y música, pensados para que tu marca se vea natural y cercana.',
+    media: '/Media/Restobar 6.mp4',
   },
   {
     titulo: 'Filmmaking',
     texto:
       'Piezas con look de cine para mostrar un lugar, un producto o un evento: guion, rodaje, corrección de color y sonido.',
+    media: '/Media/HGZ10.mp4',
   },
   {
     titulo: 'Videos con IA',
     texto:
       'Escenas, voces en off y efectos creados con inteligencia artificial cuando la idea necesita algo que no se puede grabar.',
+    media: '/Media/electric.mp4',
   },
 ];
 
+// Sección "Planes": el video crece entre las dos palabras y va cambiando
+// de clip; después aparece la carpeta con pestañas.
+export const planes = {
+  palabras: ['Planes', 'a medida'],
+  clips: ['/Media/Spa7.mp4', '/Media/Aquaher3.mp4', '/Media/CCN6.mp4', '/Media/Restobar 6.mp4'],
+  nota: 'El precio depende de la duración, la producción, los plazos y el uso del video. Cuéntame tu idea y te paso un presupuesto.',
+  opciones: [
+    {
+      pestana: 'Redes',
+      titulo: 'Contenido para redes',
+      incluye: ['Reels, TikToks o anuncios verticales', 'Ritmo y subtítulos animados', 'Música', 'Revisiones hasta que estés conforme'],
+    },
+    {
+      pestana: 'Filmmaking',
+      titulo: 'Filmmaking',
+      incluye: ['Guion', 'Rodaje', 'Corrección de color y sonido', 'Revisiones hasta que estés conforme'],
+    },
+    {
+      pestana: 'Videos con IA',
+      titulo: 'Videos con IA',
+      incluye: ['Escenas creadas con IA', 'Voces en off', 'Efectos', 'Trabajo en remoto'],
+    },
+  ],
+};
+
+// "media" es el video que se ve en la tarjeta de cada paso.
 export const proceso = [
-  { paso: 'Brief', texto: 'Me cuentas qué quieres lograr, para quién es el video y dónde se va a publicar.' },
-  { paso: 'Guion', texto: 'Escribo la idea, el gancho de los primeros segundos y la lista de tomas.' },
-  { paso: 'Rodaje', texto: 'Filmo en tu local o donde haga falta, con audio inalámbrico y estabilizador.' },
-  { paso: 'Edición', texto: 'Edito, corrijo color y subtitulo. Ajustamos juntos hasta que quede como lo quieres.' },
+  { paso: 'Brief', texto: 'Me cuentas qué quieres lograr, para quién es el video y dónde se va a publicar.', media: '/Media/MarcaPersonal.mp4' },
+  { paso: 'Guion', texto: 'Escribo la idea, el gancho de los primeros segundos y la lista de tomas.', media: '/Media/doctor.mp4' },
+  { paso: 'Rodaje', texto: 'Filmo en tu local o donde haga falta, con audio inalámbrico y estabilizador.', media: '/Media/CCN6.mp4' },
+  { paso: 'Edición', texto: 'Edito, corrijo color y subtitulo. Ajustamos juntos hasta que quede como lo quieres.', media: '/Media/Ads.mp4' },
 ];
 
 export const preguntas = [
   {
     q: '¿En qué formato me entregas el video?',
+    tema: 'Entrega',
     a: 'En alta calidad, en MP4 y MOV, listo para subir a TikTok, Instagram o YouTube.',
   },
   {
     q: '¿Cuántas revisiones incluye?',
+    tema: 'Revisiones',
     a: 'Las que hagan falta. Ajustamos el video hasta que estés conforme.',
   },
   {
     q: '¿También escribes el guion?',
+    tema: 'Guion',
     a: 'Sí. Puedo escribir la idea y el guion desde cero, o trabajar sobre el que ya tengas.',
   },
   {
     q: '¿Con qué equipo grabas?',
+    tema: 'Equipo',
     a: 'iPhone 15 Pro Max en 4K y ProRes, micrófonos DJI Mic, estabilizador DJI Osmo Mobile 6 y cage SmallRig.',
   },
   {
     q: '¿Trabajas en remoto?',
+    tema: 'Remoto',
     a: 'Sí. He editado y creado videos con IA en remoto para una empresa de Texas, Estados Unidos.',
   },
 ];
