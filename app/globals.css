@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+:root {
+  --bone: #f2f1ee;
+  --night: #161514;
+  --smoke: #8c8a85;
+  --line: #d9d7d2;
+  --line-dark: #2c2a28;
+  --ember: #ff7a1a;
+}
+
+@theme inline {
+  --color-bone: var(--bone);
+  --color-night: var(--night);
+  --color-smoke: var(--smoke);
+  --color-line: var(--line);
+  --color-line-dark: var(--line-dark);
+  --color-ember: var(--ember);
+  --font-display: var(--font-display);
+  --font-mono: var(--font-mono-text);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bone);
+  color: var(--night);
+  font-family: var(--font-display), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ember);
+  outline-offset: 3px;
+}
+
+/* Etiquetas pequeñas tipo técnico */
+.label {
+  font-family: var(--font-mono-text), ui-monospace, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.5;
+}
+
+/* Titulares anchos */
+.wide {
+  font-stretch: 112%;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+}
+
+/* Entrada del nombre en la portada */
+@keyframes rise {
+  from { transform: translateY(110%); }
+  to { transform: translateY(0); }
+}
+.rise { display: block; animation: rise 1s cubic-bezier(0.2, 0.75, 0.15, 1) both; }
+.rise-2 { animation-delay: 0.1s; }
+.rise-3 { animation-delay: 0.2s; }
+
+/* Brillo naranja que respira en la portada */
+@keyframes breathe {
+  0%, 100% { opacity: 0.85; transform: translateX(-50%) scale(1); }
+  50% { opacity: 1; transform: translateX(-50%) scale(1.08); }
+}
+.glow { animation: breathe 7s ease-in-out infinite; }
+
+/* Retrato que se acerca lento */
+@keyframes slowzoom {
+  from { transform: scale(1.08); }
+  to { transform: scale(1); }
+}
+.slowzoom { animation: slowzoom 2.4s cubic-bezier(0.2, 0.7, 0.1, 1) both; }
+
+/* Cinta de marcas */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee { animation: marquee 38s linear infinite; }
+
+/* Botón con letras que ruedan */
+.roll { display: inline-flex; overflow: hidden; }
+.roll > span {
+  display: inline-block;
+  white-space: pre;
+  transition: transform 0.45s cubic-bezier(0.6, 0, 0.2, 1);
+  text-shadow: 0 1.3em currentColor;
+}
+.roll-host:hover .roll > span,
+.roll-host:focus-visible .roll > span {
+  transform: translateY(-1.3em);
+}
+
+/* Aparición al entrar en pantalla */
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.2, 0.7, 0.1, 1); }
+.reveal.in { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .rise, .glow, .slowzoom, .marquee { animation: none; }
+  .roll > span { transition: none; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+}
