@@ -13,7 +13,6 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const BONE = '#f2f1ee';
 const NIGHT = '#161514';
-const DIM = '#3a3836';
 const isMobile = () => window.matchMedia('(max-width: 767px)').matches;
 
 /* ═════════════ Scroll suave, enlaces internos y entrada de la web ═════════════ */
@@ -70,61 +69,63 @@ export function SmoothScroll() {
 }
 
 /* ═════════════ Fundido con borde de magma ═════════════
-   Un color sube en forma de colina: el centro va primero, los lados lo
-   alcanzan después y la colina se ensancha mientras sube. El borde brilla en
-   naranja y se apaga al final. Se dibuja pequeño en un canvas y el desenfoque
-   de CSS lo suaviza. p va de 0 (reposo) a 1 (pantalla cubierta). */
-function paintVeil(cv: HTMLCanvasElement, p: number, fill: string) {
+   Un color sube con forma de campana: el centro va primero, los lados lo
+   alcanzan después y la campana se ensancha mientras sube. El borde brilla en
+   naranja y se apaga al final. Se dibuja a un cuarto de resolución en un canvas
+   más grande que la pantalla y el desenfoque de CSS lo suaviza.
+   p va de 0 (reposo) a 1 (pantalla cubierta).
+   rest: en reposo ya asoma un poco de brillo abajo (invita a bajar). Donde
+   hay contenido encima del fundido se desactiva para que no moleste. */
+function paintVeil(cv: HTMLCanvasElement, p: number, fill: string, rest = false) {
   const ctx = cv.getContext('2d');
   if (!ctx) return;
-  const Q = 0.2;
-  const W = Math.max(2, Math.round(cv.clientWidth * Q));
-  const H = Math.max(2, Math.round(cv.clientHeight * Q));
-  if (cv.width !== W || cv.height !== H) {
-    cv.width = W;
-    cv.height = H;
+  const Q = 0.25;
+  const w = Math.max(2, Math.round(cv.clientWidth * Q));
+  const h = Math.max(2, Math.round(cv.clientHeight * Q));
+  if (cv.width !== w || cv.height !== h) {
+    cv.width = w;
+    cv.height = h;
   }
-  ctx.clearRect(0, 0, W, H);
+  ctx.clearRect(0, 0, w, h);
   p = Math.min(1, Math.max(0, p));
+  const mobile = window.innerWidth < 768;
 
-  const view = H / 1.28; // el canvas sobresale un 14 % arriba y abajo
-  const top = view * 0.14;
-  const sides = top + view * (1.08 - 1.45 * Math.pow(p, 1.45));
-  const peak = view * (0.16 + 0.42 * Math.min(1, p / 0.6));
-  const spread = W * (0.2 + 0.55 * p);
-  const thick = view * (0.22 - 0.08 * p);
-  // el brillo nace con el fundido (en reposo no se ve) y se apaga al final
-  const glow = Math.min(1, p / 0.06) * (p < 0.72 ? 1 : Math.max(0, 1 - (p - 0.72) / 0.24));
-  const step = Math.max(1, Math.round(W / 80));
+  const v = h / 1.28; // alto visible: el canvas sobresale un 14 % arriba y abajo
+  const base = v * (1.19 - 1.4 * Math.pow(p, 1.6)) - (mobile ? 0.07 * v * Math.max(0, 1 - p / 0.6) : 0);
+  const amp = v * (0.11 + 0.5 * Math.min(p / 0.65, 1));
+  const sigma = Math.max(w, 0.9 * h) * ((mobile ? 0.085 : 0.12) + 0.45 * p);
+  const edge = v * (0.2 - 0.07 * p);
+  const fadeOut = Math.min(1, Math.max(0, (0.95 - p) / 0.25)) * (mobile ? 0.9 : 1);
+  const glow = rest ? fadeOut : fadeOut * Math.min(1, p / 0.06);
+  const step = Math.max(1, Math.round(w / 90));
 
-  const hill = (lift: number) => {
+  const bell = (lift: number) => {
     ctx.beginPath();
-    ctx.moveTo(0, H);
-    for (let x = 0; x <= W + step; x += step) {
-      const u = Math.min(1, Math.abs(x - W / 2) / spread);
-      const bell = 0.5 + 0.5 * Math.cos(Math.PI * u);
-      ctx.lineTo(x, sides - peak * bell - lift);
+    ctx.moveTo(0, h);
+    for (let x = 0; x <= w + step; x += step) {
+      const d = (x - w / 2) / sigma;
+      ctx.lineTo(x, base - amp * Math.exp(-0.5 * d * d) - lift);
     }
-    ctx.lineTo(W, H);
+    ctx.lineTo(w, h);
     ctx.closePath();
   };
 
   if (glow > 0) {
-    const g = ctx.createLinearGradient(0, 0, W, 0);
-    g.addColorStop(0, `rgba(90,24,0,${0.35 * glow})`);
-    g.addColorStop(0.3, `rgba(255,110,20,${0.65 * glow})`);
-    g.addColorStop(0.5, `rgba(255,140,44,${0.9 * glow})`);
-    g.addColorStop(0.7, `rgba(255,110,20,${0.65 * glow})`);
-    g.addColorStop(1, `rgba(90,24,0,${0.35 * glow})`);
+    const g = ctx.createLinearGradient(0, 0, w, 0);
+    g.addColorStop(0, `rgba(84,30,4,${0.3 * glow})`);
+    g.addColorStop(0.24, `rgba(255,112,22,${0.6 * glow})`);
+    g.addColorStop(0.5, `rgba(255,138,40,${0.8 * glow})`);
+    g.addColorStop(0.76, `rgba(255,112,22,${0.6 * glow})`);
+    g.addColorStop(1, `rgba(84,30,4,${0.3 * glow})`);
     ctx.fillStyle = g;
-    hill(thick);
+    bell(edge);
     ctx.fill();
-    ctx.fillStyle = `rgba(255,96,10,${0.55 * glow})`;
-    hill(thick * 0.45);
+    ctx.fillStyle = `rgba(255,112,22,${0.5 * glow})`;
+    bell(edge * 0.45);
     ctx.fill();
   }
   ctx.fillStyle = fill;
-  hill(0);
+  bell(0);
   ctx.fill();
 }
 
@@ -132,7 +133,7 @@ function VeilCanvas({ className = '' }: { className?: string }) {
   return (
     <canvas
       aria-hidden="true"
-      className={`veil pointer-events-none absolute left-[-6%] top-[-14%] h-[128%] w-[112%] blur-[34px] ${className}`}
+      className={`veil pointer-events-none absolute left-[-35%] top-[-14%] h-[128%] w-[170%] blur-[38px] md:left-[-10%] md:w-[120%] md:blur-[clamp(22px,3vw,46px)] ${className}`}
     />
   );
 }
@@ -215,7 +216,12 @@ const whatsappUrl = `https://wa.me/${perfil.whatsapp}`;
    D · la miniatura crece a pantalla completa y empuja la frase; mientras
        crece, el scroll se queda quieto
    E · la foto se abre como dos puertas y detrás aparece la pila de videos
-   F · un tramo quieto para ver la pila; aparece «Mejores videos» */
+   F · un tramo quieto para ver la pila; aparece «Mejores videos»
+   La línea de tiempo mide 5.65 unidades de scroll. Los hitos son:
+   velo completo 1.5 · frase 1.1 · palabras 1.4 · miniatura 2.75 ·
+   ampliación 2.95 · puertas 3.25 · título de videos 4.57 · reposo hasta 5.65 */
+const TOTAL = 5.65;
+const AT = { thumb: 2.75, grow: 2.95, split: 3.25, best: 4.57, bestReset: 3.05 };
 export function Intro() {
   const root = useRef<HTMLElement>(null);
 
@@ -229,7 +235,7 @@ export function Intro() {
 
       const cv = q('.veil')[0] as HTMLCanvasElement;
       const veil = { p: 0 };
-      const paint = () => paintVeil(cv, veil.p, NIGHT);
+      const paint = () => paintVeil(cv, veil.p, NIGHT, true);
       paint();
       const ro = new ResizeObserver(paint);
       ro.observe(cv);
@@ -242,8 +248,13 @@ export function Intro() {
       // C · miniatura
       const tlC = gsap
         .timeline({ paused: true })
-        .to(thumb, { width: '1.75em', marginRight: '0.3em', duration: 0.9, ease: 'expo.out' })
-        .fromTo(q('.thumb img'), { scale: 1.6 }, { scale: 1, duration: 0.9, ease: 'expo.out' }, 0);
+        .to(thumb, { width: '1.46em', marginRight: '0.3em', duration: 1, ease: 'expo.out' })
+        .fromTo(
+          q('.thumb img'),
+          { scale: 1.5, filter: blur(6) },
+          { scale: 1, filter: blur(0), duration: 1, ease: 'expo.out' },
+          0,
+        );
 
       // D · ampliación (se mide en el momento, desde donde esté la miniatura)
       let tlD: gsap.core.Timeline | null = null;
@@ -260,23 +271,29 @@ export function Intro() {
           .fromTo(
             about,
             { clipPath: `inset(${r.top}px ${W - r.right}px ${H - r.bottom}px ${r.left}px round 6px)` },
-            { clipPath: 'inset(0px 0px 0px 0px round 0px)', duration: 1.2, ease: 'power4.inOut' },
+            { clipPath: 'inset(0px 0px 0px 0px round 0px)', duration: 1.4, ease: 'power3.inOut' },
             0,
           )
           .fromTo(
             inner,
             { x: r.left + r.width / 2 - W / 2, y: r.top + r.height / 2 - H / 2, scale: s },
-            { x: 0, y: 0, scale: 1, duration: 1.2, ease: 'power4.inOut' },
+            { x: 0, y: 0, scale: 1, duration: 1.4, ease: 'power3.inOut' },
             0,
           )
-          .to(q('.focus-push'), { x: W * 0.95, duration: 1.2, ease: 'power4.inOut' }, 0)
+          .to(q('.focus-push'), { x: W * 0.95, duration: 1.4, ease: 'power3.inOut' }, 0)
           .fromTo(
-            q('.about-copy > *'),
-            { y: 34, opacity: 0, filter: blur(8) },
-            { y: 0, opacity: 1, filter: blur(0), duration: 0.8, stagger: 0.07, ease: 'power3.out' },
-            0.75,
+            q('.about-title'),
+            { yPercent: 120, skewY: 4 },
+            { yPercent: 0, skewY: 0, duration: 0.9, ease: 'power4.out' },
+            1,
           )
-          .set(best, { autoAlpha: 1 }, 1.2);
+          .fromTo(
+            q('.about-copy > :not(h2)'),
+            { y: 34, autoAlpha: 0 },
+            { y: 0, autoAlpha: 1, duration: 0.6, stagger: 0.08, ease: 'power2.out' },
+            1.15,
+          )
+          .set(best, { autoAlpha: 1 }, 1.4);
       };
 
       // F · título de Mejores videos (sube y pasa de borroso a nítido)
@@ -288,39 +305,44 @@ export function Intro() {
           { yPercent: 0, opacity: 1, filter: blur(0), duration: 0.9, stagger: 0.12, ease: 'power3.out' },
         );
 
-      const P_C = 0.47;
-      const P_D = 0.55;
-      const P_T = 0.82;
+      const P_C = AT.thumb / TOTAL;
+      const P_D = AT.grow / TOTAL;
+      const P_T = AT.best / TOTAL;
+      const P_T_RESET = AT.bestReset / TOTAL;
       let cOn = false;
       let dOn = false;
       let tOn = false;
+
+      // Colocar una animación de golpe. Si venía reproduciéndose al revés, se
+      // detiene antes: si no, seguiría hacia atrás desde donde la dejamos.
+      const snap = (t: gsap.core.Timeline, v: number) => t.reversed(false).pause().progress(v);
 
       const sync = (p: number) => {
         const now = !!window.__jumping || reduce;
         const wantC = p >= P_C;
         const wantD = p >= P_D;
-        const wantT = p >= P_T;
+        const wantT = tOn ? p >= P_T_RESET : p >= P_T;
         // al subir se deshace primero la ampliación
         if (!wantD && dOn) {
           dOn = false;
           if (tlD) {
-            if (now) tlD.progress(0);
+            if (now) snap(tlD, 0);
             else tlD.reverse();
           }
         }
         if (wantC !== cOn) {
           cOn = wantC;
           if (wantC) {
-            if (now) tlC.progress(1);
+            if (now) snap(tlC, 1);
             else tlC.play();
-          } else if (now) tlC.progress(0);
+          } else if (now) snap(tlC, 0);
           else tlC.reverse();
         }
         if (wantD && !dOn) {
           dOn = true;
-          tlC.progress(1);
+          snap(tlC, 1);
           makeD();
-          if (now || p > P_D + 0.06) tlD!.progress(1);
+          if (now || p > P_D + 0.06) snap(tlD!, 1);
           else {
             lockScroll(true);
             tlD!.eventCallback('onComplete', () => {
@@ -331,7 +353,7 @@ export function Intro() {
         }
         if (wantT !== tOn) {
           tOn = wantT;
-          if (now) tlT.progress(wantT ? 1 : 0);
+          if (now) snap(tlT, wantT ? 1 : 0);
           else if (wantT) tlT.play();
           else tlT.reverse();
         }
@@ -342,9 +364,9 @@ export function Intro() {
         scrollTrigger: {
           trigger: el,
           start: 'top top',
-          end: () => `+=${window.innerHeight * (mobile ? 4.8 : 5.6)}`,
+          end: () => `+=${Math.round(window.innerHeight * (mobile ? 3.75 : 4.25))}`,
           pin: true,
-          scrub: 0.5,
+          scrub: 0.7,
           anticipatePin: 1,
           invalidateOnRefresh: true,
           onUpdate: (s) => sync(s.progress),
@@ -352,33 +374,54 @@ export function Intro() {
             const L = s.end - s.start;
             window.__anchors = {
               ...window.__anchors,
-              '#enfoque': Math.round(s.start + L * 0.44),
-              '#sobre-mi': Math.round(s.start + L * 0.58),
-              '#videos': Math.round(s.start + L * 0.92),
+              '#enfoque': Math.round(s.start + (L * 2.6) / TOTAL),
+              '#sobre-mi': Math.round(s.start + (L * 3.05) / TOTAL),
+              '#videos': Math.round(s.start + (L * 4.65) / TOTAL),
             };
           },
         },
       });
 
-      tl.to(veil, { p: 1, duration: 2.2, onUpdate: paint }, 0)
-        .to(q('.hero-media'), { scale: 1.08, duration: 2.2 }, 0)
-        .to(q('.hero-row'), { y: -120, opacity: 0, duration: 1.4, ease: 'power1.in' }, 0.25)
+      const words = q('.focus-word');
+      tl.to(veil, { p: 1, duration: 1.5, onUpdate: paint }, 0)
+        .to(q('.hero-media'), { scale: 1.08, duration: 1.5 }, 0)
+        .set(q('.hero-row'), { autoAlpha: 0 }, 1.52)
         .fromTo(
           q('.focus-text'),
-          { y: 60, opacity: 0, filter: blur(12) },
-          { y: 0, opacity: 1, filter: blur(0), duration: 0.6, ease: 'power2.out' },
-          1.9,
+          { autoAlpha: 0, y: 36, filter: blur(10) },
+          { autoAlpha: 1, y: 0, filter: blur(0), duration: 0.55, ease: 'power2.out' },
+          1.1,
         )
-        .to(q('.focus-word'), { color: BONE, stagger: 0.07, duration: 0.15 }, 2.5)
-        .to(q('.door-l'), { xPercent: -64, rotateY: 10, scale: 0.92, duration: 2, ease: 'power2.inOut' }, 6.2)
-        .to(q('.door-r'), { xPercent: 64, rotateY: -10, scale: 0.92, duration: 2, ease: 'power2.inOut' }, 6.2)
+        .fromTo(words, { opacity: 0.14 }, { opacity: 1, duration: 0.2, stagger: 0.95 / words.length }, 1.4)
+        .fromTo(
+          q('.door-l'),
+          { xPercent: 0, z: 0, rotationY: 0 },
+          { xPercent: -60, z: -60, rotationY: 6, duration: 1.4, ease: 'sine.inOut' },
+          AT.split,
+        )
+        .fromTo(
+          q('.door-r'),
+          { xPercent: 0, z: 0, rotationY: 0 },
+          { xPercent: 60, z: -60, rotationY: -6, duration: 1.4, ease: 'sine.inOut' },
+          AT.split,
+        )
         .to(
           q('.about-copy'),
-          mobile ? { opacity: 0, duration: 0.5 } : { x: () => window.innerWidth * 0.64, duration: 2, ease: 'power2.inOut' },
-          6.2,
+          mobile
+            ? { opacity: 0, duration: 0.5 }
+            : {
+                x: () => window.innerWidth * 0.6,
+                z: -60,
+                rotationY: -6,
+                transformPerspective: 2000,
+                transformOrigin: '100% 50%',
+                duration: 1.4,
+                ease: 'sine.inOut',
+              },
+          AT.split,
         )
-        .fromTo(q('.best-stack'), { scale: 0.84 }, { scale: 1, duration: 2, ease: 'power2.out' }, 6.2)
-        .to({}, { duration: 1.8 }, 8.2);
+        .fromTo(q('.best-stack'), { scale: 0.86 }, { scale: 1, duration: 1.4, ease: 'sine.out' }, AT.split)
+        .to({}, { duration: TOTAL - (AT.split + 1.4) }, AT.split + 1.4);
 
       return () => {
         ro.disconnect();
@@ -443,12 +486,12 @@ export function Intro() {
       {/* ── Enfoque ── */}
       <div id="enfoque" className="absolute inset-0 z-[5] flex items-center px-5 sm:px-8">
         <div className="focus-push mx-auto w-full max-w-[90rem]">
-          <p className="focus-text wide t-phrase max-w-[72rem] font-semibold opacity-0">
-            <span className="thumb inline-block h-[0.8em] w-0 translate-y-[0.06em] overflow-hidden rounded-[0.16em] align-baseline">
-              <img src={perfil.foto} alt="" className="h-full w-[1.75em] max-w-none object-cover object-[50%_30%]" />
+          <p className="focus-text wide t-phrase invisible max-w-[72rem] font-semibold text-bone">
+            <span className="thumb inline-block h-[0.82em] w-0 translate-y-[0.06em] overflow-hidden rounded-[0.2em] align-baseline">
+              <img src={perfil.foto} alt="" className="h-full w-[1.46em] max-w-none object-cover object-[50%_30%]" />
             </span>
             {words.map((w, i) => (
-              <span key={i} className="focus-word" style={{ color: DIM }}>
+              <span key={i} className="focus-word">
                 {w}{' '}
               </span>
             ))}
@@ -469,7 +512,7 @@ export function Intro() {
 
       {/* ── Sobre mí: la foto que crece y se abre como dos puertas ── */}
       <div id="sobre-mi" className="about pointer-events-none invisible absolute inset-0 z-[7] overflow-hidden">
-        <div className="about-inner absolute inset-0" style={{ perspective: '1800px' }}>
+        <div className="about-inner absolute inset-0" style={{ perspective: '2000px' }}>
           {(['l', 'r'] as const).map((side) => (
             <div
               key={side}
@@ -485,7 +528,9 @@ export function Intro() {
           ))}
         </div>
         <div className="about-copy pointer-events-auto absolute inset-x-5 bottom-12 text-bone md:inset-x-auto md:bottom-auto md:left-[54%] md:right-10 md:top-1/2 md:-translate-y-1/2">
-          <h2 className="wide t-title font-semibold">Sobre mí</h2>
+          <h2 className="wide t-title overflow-hidden pb-[0.04em] font-semibold">
+            <span className="about-title block origin-[0%_100%]">Sobre mí</span>
+          </h2>
           {sobreMi.map((t) => (
             <p key={t} className="t-body mt-5 max-w-[34rem] text-[#d6d3cd]">
               {t}
