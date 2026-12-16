@@ -1,4 +1,4 @@
-import { Faq, FloatingNav, Roll } from './components';
+import { Faq, FloatingNav, Roll, SkipIntro } from './components';
 import {
   Brands,
   ContactStage,
@@ -52,6 +52,7 @@ function Footer() {
 export default function Home() {
   return (
     <>
+      <SkipIntro />
       <SmoothScroll />
       <FloatingNav />
       <div id="page" className="page-open">

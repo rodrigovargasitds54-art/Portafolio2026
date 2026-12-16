@@ -11,6 +11,8 @@ declare global {
     __jumping?: boolean;
     /** Lo rellena la sección de portada para avisar de un salto. */
     __afterJump?: () => void;
+    /** Cambia de página con la cortina (la registra el componente Curtain). */
+    __curtain?: (href: string) => void;
   }
 }
 
@@ -38,7 +40,8 @@ export function targetY(hash: string): number | null {
   return host.getBoundingClientRect().top + window.scrollY;
 }
 
-function place(y: number) {
+/** Coloca la página en `y` de golpe, con las animaciones en su estado final. */
+export function placeAt(y: number) {
   window.__jumping = true;
   const lenis = window.__lenis;
   if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
@@ -61,7 +64,7 @@ export function jumpTo(hash: string, from?: Element | null) {
   if (y == null) return;
   const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
   if (prefersReduced() || !doc.startViewTransition) {
-    place(y);
+    placeAt(y);
     return;
   }
   const root = document.documentElement;
@@ -72,5 +75,11 @@ export function jumpTo(hash: string, from?: Element | null) {
     root.style.setProperty('--vt-right', `${window.innerWidth - r.right}px`);
     root.style.setProperty('--vt-bottom', `${window.innerHeight - r.bottom}px`);
   }
-  doc.startViewTransition(() => place(y));
+  doc.startViewTransition(() => placeAt(y));
+}
+
+/** Ir a otra página del sitio con la cortina; sin ella, navegación normal. */
+export function goToPage(href: string) {
+  if (window.__curtain) window.__curtain(href);
+  else window.location.href = href;
 }

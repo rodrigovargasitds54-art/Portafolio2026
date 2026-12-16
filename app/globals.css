@@ -278,3 +278,23 @@ html[data-gallery] .best-title {
     animation: none;
   }
 }
+
+/* Enlace «Saltar…»: invisible hasta que se llega a él con Tab */
+.skip {
+  position: fixed;
+  left: 1rem;
+  top: 1rem;
+  z-index: 400;
+  padding: 0.6rem 1rem;
+  border-radius: 999px;
+  background: var(--color-night, #161514);
+  color: var(--color-bone, #f2f1ee);
+  font-size: 0.85rem;
+  transform: translateY(-160%);
+  transition: transform 0.25s var(--ease-window, ease);
+}
+.skip:focus-visible {
+  transform: translateY(0);
+  outline: 2px solid #ff7a1a;
+  outline-offset: 2px;
+}

@@ -2,14 +2,18 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
+import Link from 'next/link';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { cifras, enfoque, marcas, perfil, planes, proceso, servicios, sobreMi, trabajos, videos } from './data';
 import { ContactForm, PlanFolder, Roll, SwapArrow, VideoStack } from './components';
-import { jumpTo, lockScroll, prefersReduced } from './scroll';
+import { goToPage, jumpTo, lockScroll, placeAt, prefersReduced } from './scroll';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
+// En el celular la barra del navegador aparece y desaparece al hacer scroll:
+// eso cambia el alto de la ventana, pero no debe recalcular las animaciones.
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 const BONE = '#f2f1ee';
 const NIGHT = '#161514';
@@ -47,16 +51,50 @@ export function SmoothScroll() {
     const page = document.getElementById('page');
     const done = () => page?.classList.remove('page-open');
     page?.addEventListener('animationend', done, { once: true });
-    if (reduce) done();
+    const back = sessionStorage.getItem('from-works') === '1';
+    if (reduce || back) done();
 
     const refresh = () => {
       ScrollTrigger.sort();
       ScrollTrigger.refresh();
     };
     window.addEventListener('load', refresh);
+    document.fonts?.ready.then(refresh);
     const t = window.setTimeout(refresh, 500);
 
+    // Al volver de Trabajos, la página vuelve a donde estaba (si la ventana
+    // mide lo mismo y no era el principio). Si la persona mueve la página
+    // antes, no se la recoloca.
+    const cancelers: [string, () => void][] = [];
+    if (back) {
+      sessionStorage.removeItem('from-works');
+      let ret: { y: number; w: number; h: number } | null = null;
+      try {
+        ret = JSON.parse(sessionStorage.getItem('home-ret') ?? 'null');
+      } catch {}
+      if (ret && ret.w === window.innerWidth && Math.abs(ret.h - window.innerHeight) < 2 && ret.y >= 40) {
+        let moved = false;
+        const cancel = () => (moved = true);
+        for (const ev of ['wheel', 'touchstart', 'keydown']) {
+          window.addEventListener(ev, cancel, { passive: true });
+          cancelers.push([ev, cancel]);
+        }
+        const y = ret.y;
+        refresh();
+        placeAt(y);
+        // las fuentes pueden mover algo la página: se vuelve a colocar una vez
+        document.fonts?.ready.then(() => {
+          if (moved) return;
+          refresh();
+          placeAt(y);
+        });
+      } else {
+        window.scrollTo(0, 0);
+      }
+    }
+
     return () => {
+      cancelers.forEach(([ev, fn]) => window.removeEventListener(ev, fn));
       window.clearTimeout(t);
       window.removeEventListener('load', refresh);
       document.removeEventListener('click', onClick);
@@ -598,7 +636,7 @@ export function Brands() {
   const n = marcas.length;
 
   return (
-    <section id="marcas" ref={root} aria-label="Marcas con las que trabajé" className="relative overflow-hidden bg-bone pt-24">
+    <section id="marcas" ref={root} tabIndex={-1} aria-label="Marcas con las que trabajé" className="relative overflow-hidden bg-bone pt-24 outline-none">
       <div className="flex h-[46vh] min-h-[300px] items-center justify-center" style={{ perspective: '1300px' }}>
         <div style={{ transformStyle: 'preserve-3d', transform: 'rotateX(-14deg) rotateZ(-7deg)' }}>
           <div ref={spin} className="relative" style={{ transformStyle: 'preserve-3d' }}>
@@ -704,6 +742,21 @@ function WorkRows() {
             </li>
           ))}
         </ul>
+        <div className="mt-10 md:ml-[33.33%]">
+          <Link
+            href="/trabajos"
+            onClick={(e) => {
+              e.preventDefault();
+              goToPage('/trabajos');
+            }}
+            className="roll-host pop inline-flex h-11 items-center gap-3 rounded-full bg-night py-1.5 pl-5 pr-1.5 text-[0.9rem] text-bone"
+          >
+            <Roll>Ver todos los trabajos</Roll>
+            <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-ember text-night">
+              <SwapArrow />
+            </span>
+          </Link>
+        </div>
       </div>
     </div>
   );
@@ -886,6 +939,32 @@ export function PlanesStage() {
         .to(q('.pl-content'), { autoAlpha: 0, y: -40, duration: 0.8 }, 7.6)
         .to(veil, { p: 1, duration: 2.2, onUpdate: paint }, 7.8);
 
+      // Imán de la carpeta: si se suelta el scroll mientras la carpeta está
+      // llegando, la página se acomoda sola. Antes de la mitad vuelve al
+      // inicio de la llegada; después, a la carpeta completa.
+      const st = tl.scrollTrigger!;
+      const FOLDER = 4.1;
+      const ARRIVE = 0.9;
+      const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+      let snapCall: gsap.core.Tween | null = null;
+      const onEnd = () => {
+        const lenis = window.__lenis;
+        if (!lenis || window.__jumping || prefersReduced()) return;
+        const total = tl.duration();
+        const p0 = FOLDER / total;
+        const p1 = (FOLDER + ARRIVE) / total;
+        const p = st.progress;
+        if (!st.isActive || p <= p0 + 0.002 || p >= p1 - 0.002) return;
+        const target = p < (p0 + p1) / 2 ? p0 : p1;
+        const y = st.start + (st.end - st.start) * target;
+        const dist = Math.abs(y - window.scrollY) / window.innerHeight;
+        snapCall?.kill();
+        snapCall = gsap.delayedCall(0.12, () =>
+          lenis.scrollTo(y, { duration: Math.min(0.8, Math.max(0.35, dist * 1.6)), easing: ease }),
+        );
+      };
+      ScrollTrigger.addEventListener('scrollEnd', onEnd);
+
       ScrollTrigger.create({
         trigger: root.current,
         start: 'top bottom',
@@ -895,6 +974,10 @@ export function PlanesStage() {
           else last.current?.pause();
         },
       });
+      return () => {
+        snapCall?.kill();
+        ScrollTrigger.removeEventListener('scrollEnd', onEnd);
+      };
     },
     { scope: root },
   );

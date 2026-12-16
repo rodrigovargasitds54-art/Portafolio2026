@@ -32,22 +32,24 @@ export const sobreMi = [
   'Grabo, edito y creo videos con IA, en persona o en remoto. También vengo de la ingeniería eléctrica.',
 ];
 
-// Mazo de "Mejores videos". El primero es el que aparece adelante.
+// Mazo de "Mejores videos" y lista de la página Trabajos.
+// El primero es el que aparece adelante. "categoria" es el filtro de Trabajos:
+// para crear una categoría nueva basta con escribir otro nombre.
 export const videos = [
-  { marca: 'Mojito Resto Bar', tipo: 'Reel para redes', src: '/Media/Restobar 6.mp4' },
-  { marca: 'Gran Hotel Santa Cruz', tipo: 'Promocional', src: '/Media/HGZ10.mp4' },
-  { marca: 'Cellate Joyería', tipo: 'Producto', src: '/Media/Cellate.mp4' },
-  { marca: 'Centro Comercial Norte', tipo: 'Evento', src: '/Media/CCN6.mp4' },
-  { marca: 'Bliss Spa', tipo: 'Campaña', src: '/Media/Spa7.mp4' },
-  { marca: 'Aquaher', tipo: 'Promocional', src: '/Media/Aquaher3.mp4' },
-  { marca: 'Universidad UEB', tipo: 'Institucional', src: '/Media/UEB.mp4' },
-  { marca: 'Broker', tipo: 'Bienes raíces', src: '/Media/Broker.mp4' },
-  { marca: 'Doctor', tipo: 'Salud', src: '/Media/doctor.mp4' },
-  { marca: 'Nutrición', tipo: 'Salud', src: '/Media/Nutricion.mp4' },
-  { marca: 'Marca personal', tipo: 'Creador', src: '/Media/MarcaPersonal.mp4' },
-  { marca: 'Ads', tipo: 'Anuncio', src: '/Media/Ads.mp4' },
-  { marca: 'Electric', tipo: 'Video con IA', src: '/Media/electric.mp4' },
-  { marca: 'Moon', tipo: 'Video con IA', src: '/Media/Moon.mp4' },
+  { marca: 'Mojito Resto Bar', tipo: 'Reel para redes', categoria: 'Restaurantes y hoteles', src: '/Media/Restobar 6.mp4' },
+  { marca: 'Gran Hotel Santa Cruz', tipo: 'Promocional', categoria: 'Restaurantes y hoteles', src: '/Media/HGZ10.mp4' },
+  { marca: 'Cellate Joyería', tipo: 'Producto', categoria: 'Comercios', src: '/Media/Cellate.mp4' },
+  { marca: 'Centro Comercial Norte', tipo: 'Evento', categoria: 'Comercios', src: '/Media/CCN6.mp4' },
+  { marca: 'Bliss Spa', tipo: 'Campaña', categoria: 'Salud y bienestar', src: '/Media/Spa7.mp4' },
+  { marca: 'Aquaher', tipo: 'Promocional', categoria: 'Comercios', src: '/Media/Aquaher3.mp4' },
+  { marca: 'Universidad UEB', tipo: 'Institucional', categoria: 'Educación y creadores', src: '/Media/UEB.mp4' },
+  { marca: 'Broker', tipo: 'Bienes raíces', categoria: 'Comercios', src: '/Media/Broker.mp4' },
+  { marca: 'Doctor', tipo: 'Salud', categoria: 'Salud y bienestar', src: '/Media/doctor.mp4' },
+  { marca: 'Nutrición', tipo: 'Salud', categoria: 'Salud y bienestar', src: '/Media/Nutricion.mp4' },
+  { marca: 'Marca personal', tipo: 'Creador', categoria: 'Educación y creadores', src: '/Media/MarcaPersonal.mp4' },
+  { marca: 'Ads', tipo: 'Anuncio', categoria: 'Anuncios y videos con IA', src: '/Media/Ads.mp4' },
+  { marca: 'Electric', tipo: 'Video con IA', categoria: 'Anuncios y videos con IA', src: '/Media/electric.mp4' },
+  { marca: 'Moon', tipo: 'Video con IA', categoria: 'Anuncios y videos con IA', src: '/Media/Moon.mp4' },
 ];
 
 // Nombres que giran en el anillo 3D.

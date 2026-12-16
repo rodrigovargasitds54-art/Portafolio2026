@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
-import { jumpTo, lockScroll, prefersReduced, targetY } from './scroll';
+import { goToPage, jumpTo, lockScroll, prefersReduced, targetY } from './scroll';
 
 /* ───────────── Letras que ruedan desde el centro ─────────────
    Cada letra va en una celda que la recorta, con dos copias apiladas. Al pasar
@@ -68,7 +68,25 @@ const secciones = [
   { href: '#planes', label: 'Planes' },
   { href: '#contacto', label: 'Contacto' },
   { href: '#preguntas', label: 'Preguntas frecuentes' },
+  { href: '/trabajos', label: 'Todos los trabajos' },
 ];
+
+/* Enlace oculto para teclado: aparece al pulsar Tab y salta la intro animada. */
+export function SkipIntro() {
+  return (
+    <a
+      href="#marcas"
+      onClick={(e) => {
+        e.preventDefault();
+        jumpTo('#marcas');
+        document.getElementById('marcas')?.focus({ preventScroll: true });
+      }}
+      className="skip"
+    >
+      Saltar la intro
+    </a>
+  );
+}
 
 export function FloatingNav() {
   const [open, setOpen] = useState(false);
@@ -94,6 +112,7 @@ export function FloatingNav() {
       const y = window.scrollY + window.innerHeight * 0.45;
       let idx = 0;
       secciones.forEach((s, i) => {
+        if (!s.href.startsWith('#')) return;
         const t = targetY(s.href);
         if (t != null && t <= y) idx = i;
       });
@@ -141,7 +160,8 @@ export function FloatingNav() {
   const go = (href: string) => (e: React.MouseEvent) => {
     e.preventDefault();
     setOpen(false);
-    jumpTo(href, document.getElementById('nav-bar'));
+    if (href.startsWith('/')) goToPage(href);
+    else jumpTo(href, document.getElementById('nav-bar'));
   };
 
   return (
@@ -205,7 +225,7 @@ export function FloatingNav() {
 }
 
 /* ───────────── Pila de videos que se abre en galería ───────────── */
-type Video = { marca: string; tipo: string; src: string };
+type Video = { marca: string; tipo: string; src: string; categoria?: string };
 
 const pile = [
   { x: 0, y: 0, r: 0, s: 1 },
@@ -222,6 +242,8 @@ export function VideoStack({ videos }: { videos: Video[] }) {
   const [hover, setHover] = useState(false);
   const [active, setActive] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const opener = useRef<HTMLElement | null>(null);
+  const wasOpen = useRef(false);
   const n = videos.length;
 
   useEffect(() => {
@@ -240,12 +262,33 @@ export function VideoStack({ videos }: { videos: Video[] }) {
   useEffect(() => {
     // el título de la sección se esconde mientras la galería está abierta
     document.documentElement.toggleAttribute('data-gallery', gallery);
+    // al cerrar, el foco vuelve a donde estaba antes de abrir
+    if (wasOpen.current && !gallery) opener.current?.focus({ preventScroll: true });
+    wasOpen.current = gallery;
   }, [gallery]);
 
   useEffect(() => {
     if (!gallery) return;
     lockScroll(true);
     const onKey = (e: KeyboardEvent) => {
+      // Tab no sale de la galería mientras está abierta
+      if (e.key === 'Tab' && box.current) {
+        const items = Array.from(
+          box.current.querySelectorAll<HTMLElement>('button, a[href], video[controls]'),
+        ).filter((el) => el.tabIndex >= 0 && el.getClientRects().length > 0);
+        if (!items.length) return;
+        const first = items[0];
+        const last = items[items.length - 1];
+        const inside = box.current.contains(document.activeElement);
+        if (e.shiftKey && (document.activeElement === first || !inside)) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && (document.activeElement === last || !inside)) {
+          e.preventDefault();
+          first.focus();
+        }
+        return;
+      }
       if (e.key === 'Escape') close();
       if (e.key === 'ArrowDown' || e.key === 'ArrowRight') pick((active + 1) % n);
       if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') pick((active - 1 + n) % n);
@@ -276,6 +319,7 @@ export function VideoStack({ videos }: { videos: Video[] }) {
     // la galería siempre se abre con la sección quieta y centrada
     const y = window.__anchors?.['#videos'];
     if (y != null && Math.abs(window.scrollY - y) > 4) window.__lenis?.scrollTo(y, { immediate: true, force: true });
+    opener.current = document.activeElement as HTMLElement | null;
     setGallery(true);
   };
 
@@ -311,6 +355,9 @@ export function VideoStack({ videos }: { videos: Video[] }) {
     <div className="relative">
       <div
         ref={box}
+        role={gallery ? 'dialog' : undefined}
+        aria-modal={gallery ? true : undefined}
+        aria-label={gallery ? 'Galería de videos' : undefined}
         className="relative mx-auto h-[min(56vh,540px)] w-full select-none"
         onPointerEnter={() => setHover(true)}
         onPointerLeave={() => setHover(false)}
