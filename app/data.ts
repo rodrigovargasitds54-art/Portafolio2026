@@ -63,6 +63,15 @@ export const marcas = [
   'MOV Producciones',
 ];
 
+// Cifras que cuentan desde 0 al aparecer. "valor" es el número que se anima;
+// "antes" y "despues" son el texto fijo a cada lado (por ejemplo + y M).
+export const cifras = [
+  { antes: '+', valor: 100, despues: '', texto: 'videos editados' },
+  { antes: '+', valor: 15, despues: '', texto: 'marcas' },
+  { antes: '', valor: 3, despues: '', texto: 'años de experiencia' },
+  { antes: '+', valor: 2, despues: 'M', texto: 'vistas' },
+];
+
 // Filas de "Marcas y trabajos".
 export const trabajos = [
   { marca: 'SunStar Solutions', detalle: 'Videos con IA, en remoto para Texas, EE. UU.' },

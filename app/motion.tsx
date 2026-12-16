@@ -5,7 +5,7 @@ import Lenis from 'lenis';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
-import { enfoque, marcas, perfil, planes, proceso, servicios, sobreMi, trabajos, videos } from './data';
+import { cifras, enfoque, marcas, perfil, planes, proceso, servicios, sobreMi, trabajos, videos } from './data';
 import { ContactForm, PlanFolder, Roll, SwapArrow, VideoStack } from './components';
 import { jumpTo, lockScroll, prefersReduced } from './scroll';
 
@@ -615,8 +615,63 @@ export function Brands() {
           </div>
         </div>
       </div>
+      <Stats />
       <WorkRows />
     </section>
+  );
+}
+
+/* Cifras: cada número cuenta desde 0 cuando el bloque está visible al 60 %.
+   Sin JavaScript, o con movimiento reducido, se ven directamente los valores finales. */
+function Stats() {
+  const root = useRef<HTMLDListElement>(null);
+  useGSAP(
+    () => {
+      const el = root.current!;
+      const nums = gsap.utils.toArray<HTMLElement>('.stat-num', el);
+      const items = gsap.utils.toArray<HTMLElement>('.stat', el);
+      const show = (v: number) =>
+        nums.forEach((n) => (n.textContent = String(Math.round(Number(n.dataset.to) * v))));
+      if (prefersReduced()) return;
+      show(0);
+      gsap.set(items, { y: 28, opacity: 0 });
+      const k = { v: 0 };
+      let done = false;
+      const run = () => {
+        if (done) return;
+        done = true;
+        io.disconnect();
+        if (window.__jumping) {
+          gsap.set(items, { y: 0, opacity: 1 });
+          show(1);
+          return;
+        }
+        gsap.to(items, { y: 0, opacity: 1, duration: 0.8, stagger: 0.08, ease: 'power3.out' });
+        gsap.to(k, { v: 1, duration: 1.8, ease: 'power2.out', onUpdate: () => show(k.v) });
+      };
+      const io = new IntersectionObserver(([e]) => e.isIntersecting && run(), { threshold: 0.6 });
+      io.observe(el);
+      return () => io.disconnect();
+    },
+    { scope: root },
+  );
+  return (
+    <div className="px-5 pb-10 pt-6 sm:px-8 md:pb-16">
+      <dl ref={root} className="mx-auto grid max-w-[90rem] grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4">
+        {cifras.map((c) => (
+          <div key={c.texto} className="stat flex flex-col border-t border-line pt-5">
+            <dt className="label order-2 mt-3 block text-smoke">{c.texto}</dt>
+            <dd className="wide t-title order-1 font-semibold tabular-nums" aria-label={`${c.antes}${c.valor}${c.despues}`}>
+              <span aria-hidden="true">
+                {c.antes}
+                <span className="stat-num" data-to={c.valor}>{c.valor}</span>
+                <span className="text-ember">{c.despues}</span>
+              </span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   );
 }
 
