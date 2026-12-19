@@ -12,6 +12,7 @@ import {
   VeilBand,
 } from './motion';
 import { perfil, preguntas } from './data';
+import { contenidoInicio } from './media';
 
 function Questions() {
   return (
@@ -50,6 +51,7 @@ function Footer() {
 }
 
 export default function Home() {
+  const c = contenidoInicio();
   return (
     <>
       <SkipIntro />
@@ -57,11 +59,11 @@ export default function Home() {
       <FloatingNav />
       <div id="page" className="page-open">
         <main>
-          <Intro />
+          <Intro videos={c.videos} />
           <Brands />
-          <ServicesStage />
-          <ProcessStage />
-          <PlanesStage />
+          <ServicesStage tarjetas={c.servicios} />
+          <ProcessStage pasos={c.proceso} />
+          <PlanesStage clips={c.planesClips} />
           <ContactStage />
           <Questions />
         </main>

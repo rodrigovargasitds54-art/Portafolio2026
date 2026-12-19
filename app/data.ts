@@ -1,7 +1,14 @@
 // ─────────────────────────────────────────────────────────────
 // TODO LO QUE SE VE EN LA PÁGINA SE EDITA AQUÍ.
-// Cambia textos, agrega videos o marcas, y guarda el archivo.
-// Los videos e imágenes van en la carpeta public/Media.
+//
+// Los videos van en public/Media, en la carpeta de su sección:
+//   1 Foto y CV        → tu foto (Perfil.jpg) y tu CV (rodrigocv.pdf)
+//   2 Mejores videos   → la pila de videos y la página Trabajos
+//   3 Servicios/…      → un video por servicio (se usa el primero)
+//   4 Proceso/…        → un video por paso (se usa el primero)
+//   5 Planes           → los clips que van cambiando (en orden de nombre)
+//   Sin usar           → archivos guardados que la página no muestra
+// La página lee esas carpetas sola: lo que pongas ahí aparece.
 // ─────────────────────────────────────────────────────────────
 
 export const perfil = {
@@ -10,10 +17,10 @@ export const perfil = {
   rol: ['Filmmaker', '& editor de video'],
   usuario: '@MadeInJueves',
   ciudad: 'Santa Cruz, Bolivia',
-  foto: '/Media/Perfil.jpg',
+  foto: '/Media/1 Foto y CV/Perfil.jpg',
   email: 'rodrigo875es@gmail.com',
   whatsapp: '59163538496',
-  cv: '/Media/rodrigocv.pdf',
+  cv: '/Media/1 Foto y CV/rodrigocv.pdf',
   // Agrega aquí tus redes. Las que dejes vacías ('') no se muestran.
   redes: [
     { nombre: 'Instagram', url: '' },
@@ -32,25 +39,32 @@ export const sobreMi = [
   'Grabo, edito y creo videos con IA, en persona o en remoto. También vengo de la ingeniería eléctrica.',
 ];
 
-// Mazo de "Mejores videos" y lista de la página Trabajos.
-// El primero es el que aparece adelante. "categoria" es el filtro de Trabajos:
-// para crear una categoría nueva basta con escribir otro nombre.
-export const videos = [
-  { marca: 'Mojito Resto Bar', tipo: 'Reel para redes', categoria: 'Restaurantes y hoteles', src: '/Media/Restobar 6.mp4' },
-  { marca: 'Gran Hotel Santa Cruz', tipo: 'Promocional', categoria: 'Restaurantes y hoteles', src: '/Media/HGZ10.mp4' },
-  { marca: 'Cellate Joyería', tipo: 'Producto', categoria: 'Comercios', src: '/Media/Cellate.mp4' },
-  { marca: 'Centro Comercial Norte', tipo: 'Evento', categoria: 'Comercios', src: '/Media/CCN6.mp4' },
-  { marca: 'Bliss Spa', tipo: 'Campaña', categoria: 'Salud y bienestar', src: '/Media/Spa7.mp4' },
-  { marca: 'Aquaher', tipo: 'Promocional', categoria: 'Comercios', src: '/Media/Aquaher3.mp4' },
-  { marca: 'Universidad UEB', tipo: 'Institucional', categoria: 'Educación y creadores', src: '/Media/UEB.mp4' },
-  { marca: 'Broker', tipo: 'Bienes raíces', categoria: 'Comercios', src: '/Media/Broker.mp4' },
-  { marca: 'Doctor', tipo: 'Salud', categoria: 'Salud y bienestar', src: '/Media/doctor.mp4' },
-  { marca: 'Nutrición', tipo: 'Salud', categoria: 'Salud y bienestar', src: '/Media/Nutricion.mp4' },
-  { marca: 'Marca personal', tipo: 'Creador', categoria: 'Educación y creadores', src: '/Media/MarcaPersonal.mp4' },
-  { marca: 'Ads', tipo: 'Anuncio', categoria: 'Anuncios y videos con IA', src: '/Media/Ads.mp4' },
-  { marca: 'Electric', tipo: 'Video con IA', categoria: 'Anuncios y videos con IA', src: '/Media/electric.mp4' },
-  { marca: 'Moon', tipo: 'Video con IA', categoria: 'Anuncios y videos con IA', src: '/Media/Moon.mp4' },
+// Carpeta de "Mejores videos" (también llena la página Trabajos).
+export const carpetaMejores = '2 Mejores videos';
+
+// Datos de cada video de esa carpeta, en el orden en que se muestran
+// (el primero va adelante en la pila). "archivo" es el nombre exacto del
+// archivo. Un video que esté en la carpeta pero no aquí también aparece, al
+// final, con su nombre de archivo como título y la categoría "Otros".
+// "categoria" es el filtro de Trabajos: escribe otro nombre para crear una.
+export const infoVideos = [
+  { archivo: 'Restobar 6.mp4', marca: 'Mojito Resto Bar', tipo: 'Reel para redes', categoria: 'Restaurantes y hoteles' },
+  { archivo: 'HGZ10.mp4', marca: 'Gran Hotel Santa Cruz', tipo: 'Promocional', categoria: 'Restaurantes y hoteles' },
+  { archivo: 'Cellate.mp4', marca: 'Cellate Joyería', tipo: 'Producto', categoria: 'Comercios' },
+  { archivo: 'CCN6.mp4', marca: 'Centro Comercial Norte', tipo: 'Evento', categoria: 'Comercios' },
+  { archivo: 'Spa7.mp4', marca: 'Bliss Spa', tipo: 'Campaña', categoria: 'Salud y bienestar' },
+  { archivo: 'Aquaher3.mp4', marca: 'Aquaher', tipo: 'Promocional', categoria: 'Comercios' },
+  { archivo: 'UEB.mp4', marca: 'Universidad UEB', tipo: 'Institucional', categoria: 'Educación y creadores' },
+  { archivo: 'Broker.mp4', marca: 'Broker', tipo: 'Bienes raíces', categoria: 'Comercios' },
+  { archivo: 'doctor.mp4', marca: 'Doctor', tipo: 'Salud', categoria: 'Salud y bienestar' },
+  { archivo: 'Nutricion.mp4', marca: 'Nutrición', tipo: 'Salud', categoria: 'Salud y bienestar' },
+  { archivo: 'MarcaPersonal.mp4', marca: 'Marca personal', tipo: 'Creador', categoria: 'Educación y creadores' },
+  { archivo: 'Ads.mp4', marca: 'Ads', tipo: 'Anuncio', categoria: 'Anuncios y videos con IA' },
+  { archivo: 'electric.mp4', marca: 'Electric', tipo: 'Video con IA', categoria: 'Anuncios y videos con IA' },
+  { archivo: 'Moon.mp4', marca: 'Moon', tipo: 'Video con IA', categoria: 'Anuncios y videos con IA' },
 ];
+
+export type VideoItem = { marca: string; tipo: string; categoria: string; src: string };
 
 // Nombres que giran en el anillo 3D.
 export const marcas = [
@@ -83,25 +97,25 @@ export const trabajos = [
   { marca: 'Bliss Spa', detalle: 'Campañas audiovisuales' },
 ];
 
-// "media" es el video que se ve en la tarjeta de cada servicio.
+// "carpeta" es de donde sale el video de la tarjeta de cada servicio.
 export const servicios = [
   {
     titulo: 'Contenido para redes',
     texto:
       'Reels, TikToks y anuncios verticales con ritmo, subtítulos animados y música, pensados para que tu marca se vea natural y cercana.',
-    media: '/Media/Restobar 6.mp4',
+    carpeta: '3 Servicios/1 Contenido para redes',
   },
   {
     titulo: 'Filmmaking',
     texto:
       'Piezas con look de cine para mostrar un lugar, un producto o un evento: guion, rodaje, corrección de color y sonido.',
-    media: '/Media/HGZ10.mp4',
+    carpeta: '3 Servicios/2 Filmmaking',
   },
   {
     titulo: 'Videos con IA',
     texto:
       'Escenas, voces en off y efectos creados con inteligencia artificial cuando la idea necesita algo que no se puede grabar.',
-    media: '/Media/electric.mp4',
+    carpeta: '3 Servicios/3 Videos con IA',
   },
 ];
 
@@ -109,7 +123,7 @@ export const servicios = [
 // de clip; después aparece la carpeta con pestañas.
 export const planes = {
   palabras: ['Planes', 'a medida'],
-  clips: ['/Media/Spa7.mp4', '/Media/Aquaher3.mp4', '/Media/CCN6.mp4', '/Media/Restobar 6.mp4'],
+  carpeta: '5 Planes', // los clips van en orden de nombre; el último queda de fondo
   nota: 'El precio depende de la duración, la producción, los plazos y el uso del video. Cuéntame tu idea y te paso un presupuesto.',
   opciones: [
     {
@@ -130,12 +144,12 @@ export const planes = {
   ],
 };
 
-// "media" es el video que se ve en la tarjeta de cada paso.
+// "carpeta" es de donde sale el video de la tarjeta de cada paso.
 export const proceso = [
-  { paso: 'Brief', texto: 'Me cuentas qué quieres lograr, para quién es el video y dónde se va a publicar.', media: '/Media/MarcaPersonal.mp4' },
-  { paso: 'Guion', texto: 'Escribo la idea, el gancho de los primeros segundos y la lista de tomas.', media: '/Media/doctor.mp4' },
-  { paso: 'Rodaje', texto: 'Filmo en tu local o donde haga falta, con audio inalámbrico y estabilizador.', media: '/Media/CCN6.mp4' },
-  { paso: 'Edición', texto: 'Edito, corrijo color y subtitulo. Ajustamos juntos hasta que quede como lo quieres.', media: '/Media/Ads.mp4' },
+  { paso: 'Brief', texto: 'Me cuentas qué quieres lograr, para quién es el video y dónde se va a publicar.', carpeta: '4 Proceso/1 Brief' },
+  { paso: 'Guion', texto: 'Escribo la idea, el gancho de los primeros segundos y la lista de tomas.', carpeta: '4 Proceso/2 Guion' },
+  { paso: 'Rodaje', texto: 'Filmo en tu local o donde haga falta, con audio inalámbrico y estabilizador.', carpeta: '4 Proceso/3 Rodaje' },
+  { paso: 'Edición', texto: 'Edito, corrijo color y subtitulo. Ajustamos juntos hasta que quede como lo quieres.', carpeta: '4 Proceso/4 Edicion' },
 ];
 
 export const preguntas = [

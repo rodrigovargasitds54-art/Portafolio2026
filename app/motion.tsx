@@ -6,7 +6,10 @@ import Link from 'next/link';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
-import { cifras, enfoque, marcas, perfil, planes, proceso, servicios, sobreMi, trabajos, videos } from './data';
+import { cifras, enfoque, marcas, perfil, planes, servicios, sobreMi, trabajos, type VideoItem } from './data';
+
+type Tarjeta = { titulo: string; texto: string; media: string };
+type Paso = { paso: string; texto: string; media: string };
 import { ContactForm, PlanFolder, Roll, SwapArrow, VideoStack } from './components';
 import { goToPage, jumpTo, lockScroll, placeAt, prefersReduced } from './scroll';
 
@@ -260,7 +263,7 @@ const whatsappUrl = `https://wa.me/${perfil.whatsapp}`;
    ampliación 2.95 · puertas 3.25 · título de videos 4.57 · reposo hasta 5.65 */
 const TOTAL = 5.65;
 const AT = { thumb: 2.75, grow: 2.95, split: 3.25, best: 4.57, bestReset: 3.05 };
-export function Intro() {
+export function Intro({ videos }: { videos: VideoItem[] }) {
   const root = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -763,7 +766,7 @@ function WorkRows() {
 }
 
 /* ═════════════ 3. Servicios: las tarjetas suben y la palabra se queda ═════════════ */
-export function ServicesStage() {
+export function ServicesStage({ tarjetas }: { tarjetas: Tarjeta[] }) {
   const root = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -797,10 +800,10 @@ export function ServicesStage() {
         Servicios
       </h2>
       <div className="svc-cards absolute left-1/2 top-0 z-10 flex w-[min(92vw,820px)] -translate-x-1/2 flex-col gap-[34vh]">
-        {servicios.map((s, i) => (
+        {tarjetas.map((s, i) => (
           <article key={s.titulo} className="glass flex flex-col gap-4 rounded-[26px] border border-white/70 p-3 shadow-[0_40px_80px_-40px_rgba(22,21,20,0.45)] md:flex-row md:p-3.5">
             <video
-              src={`${encodeURI(s.media)}#t=1`}
+              src={s.media ? `${encodeURI(s.media)}#t=1` : undefined}
               muted
               playsInline
               preload="metadata"
@@ -825,7 +828,7 @@ export function ServicesStage() {
 }
 
 /* ═════════════ 4. Proceso: la barra se llena y los pasos aparecen en orden ═════════════ */
-export function ProcessStage() {
+export function ProcessStage({ pasos }: { pasos: Paso[] }) {
   const root = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -874,10 +877,10 @@ export function ProcessStage() {
         <ol className="pr-list relative mt-10 grid gap-10 pl-8 md:grid-cols-4 md:gap-5 md:pl-0">
           <span className="absolute bottom-0 left-[5px] top-0 w-px bg-line md:hidden" />
           <span className="pr-vfill absolute bottom-0 left-[5px] top-0 w-px origin-top bg-night md:hidden" />
-          {proceso.map((p, i) => (
+          {pasos.map((p, i) => (
             <li key={p.paso} className="pr-step">
               <div className="relative overflow-hidden rounded-[16px] bg-night">
-                <video src={`${encodeURI(p.media)}#t=1`} muted playsInline preload="metadata" className="aspect-[16/10] w-full object-cover opacity-80" />
+                <video src={p.media ? `${encodeURI(p.media)}#t=1` : undefined} muted playsInline preload="metadata" className="aspect-[16/10] w-full object-cover opacity-80" />
                 <div className="absolute inset-0 bg-gradient-to-t from-night/70 to-transparent" />
                 <span className="wide absolute bottom-3 left-4 text-[clamp(1.2rem,1.8vw,1.6rem)] font-semibold text-bone">{p.paso}</span>
               </div>
@@ -894,7 +897,7 @@ export function ProcessStage() {
 /* ═════════════ 5. Planes: el video crece entre las dos palabras ═════════════
    Crece hasta llenar la pantalla cambiando de clip, se oscurece, aparece la
    carpeta con pestañas y, al seguir, sube el blanco con borde de magma. */
-export function PlanesStage() {
+export function PlanesStage({ clips }: { clips: string[] }) {
   const root = useRef<HTMLElement>(null);
   const last = useRef<HTMLVideoElement>(null);
 
@@ -985,10 +988,10 @@ export function PlanesStage() {
   return (
     <section id="planes" ref={root} className="relative h-[100svh] overflow-hidden bg-bone">
       <div className="pl-frame absolute inset-0 overflow-hidden bg-night">
-        {planes.clips.map((c, i) => (
+        {clips.map((c, i) => (
           <video
             key={c}
-            ref={i === planes.clips.length - 1 ? last : undefined}
+            ref={i === clips.length - 1 ? last : undefined}
             src={`${encodeURI(c)}#t=1`}
             muted
             loop

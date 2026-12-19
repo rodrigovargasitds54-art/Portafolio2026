@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { gsap } from 'gsap';
-import { videos } from './data';
+import type { VideoItem } from './data';
 import { Roll, SwapArrow } from './components';
 import { goToPage, prefersReduced } from './scroll';
 
@@ -12,7 +12,6 @@ import { goToPage, prefersReduced } from './scroll';
    categoría y la lista. El filtro recuerda la última categoría en la sesión
    y acepta ?cat= en la dirección (tiene prioridad). */
 const ALL = 'Todos';
-const cats = [ALL, ...Array.from(new Set(videos.map((v) => v.categoria)))];
 const slug = (s: string) =>
   s
     .normalize('NFD')
@@ -20,14 +19,12 @@ const slug = (s: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '');
-const count = (c: string) => (c === ALL ? videos.length : videos.filter((v) => v.categoria === c).length);
 const nn = (n: number) => String(n).padStart(2, '0');
 const mmss = (s?: number) => {
   if (s == null || !Number.isFinite(s)) return '';
   const t = Math.round(s);
   return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
 };
-const filterBy = (c: string) => (c === ALL ? videos : videos.filter((v) => v.categoria === c));
 
 function Chevron({ dir }: { dir: 'left' | 'right' | 'down' }) {
   const d = dir === 'left' ? 'M15 6l-6 6 6 6' : dir === 'right' ? 'M9 6l6 6-6 6' : 'M6 9l6 6 6-6';
@@ -38,13 +35,16 @@ function Chevron({ dir }: { dir: 'left' | 'right' | 'down' }) {
   );
 }
 
-export function Works() {
+export function Works({ videos }: { videos: VideoItem[] }) {
+  const cats = useMemo(() => [ALL, ...Array.from(new Set(videos.map((v) => v.categoria)))], [videos]);
+  const filterBy = (c: string) => (c === ALL ? videos : videos.filter((v) => v.categoria === c));
+  const count = (c: string) => filterBy(c).length;
   const [cat, setCat] = useState(ALL);
   const [active, setActive] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [menu, setMenu] = useState(false);
   const [dur, setDur] = useState<Record<string, number>>({});
-  const list = useMemo(() => filterBy(cat), [cat]);
+  const list = useMemo(() => (cat === ALL ? videos : videos.filter((v) => v.categoria === cat)), [cat, videos]);
   const cur = list[active] ?? list[0];
 
   const root = useRef<HTMLDivElement>(null);
@@ -62,7 +62,7 @@ export function Works() {
     const find = (s: string | null) => cats.find((c) => slug(c) === s);
     const c = find(new URLSearchParams(window.location.search).get('cat')) ?? find(sessionStorage.getItem('wkcat'));
     if (c && c !== ALL) setCat(c);
-  }, []);
+  }, [cats]);
 
   // entrada de la página, mientras la cortina se retira
   useLayoutEffect(() => {

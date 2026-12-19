@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Works } from '../works';
+import { mejoresVideos } from '../media';
 
 export const metadata: Metadata = {
   title: 'Trabajos — Rodrigo Miranda',
@@ -7,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function TrabajosPage() {
-  return <Works />;
+  return <Works videos={mejoresVideos()} />;
 }
