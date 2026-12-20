@@ -7,18 +7,23 @@ import { carpetaMejores, infoVideos, planes, proceso, servicios, type VideoItem 
    un archivo en su carpeta y publicar. */
 const ROOT = path.join(process.cwd(), 'public', 'Media');
 const VIDEO = /\.(mp4|webm|mov|m4v)$/i;
+// Servicios, Proceso y Planes aceptan también fotos.
+const MEDIA = /\.(mp4|webm|mov|m4v|jpe?g|png|webp|avif|gif)$/i;
 
-function videosIn(folder: string): string[] {
+function filesIn(folder: string, kind: RegExp): string[] {
   try {
     return fs
       .readdirSync(path.join(ROOT, folder), { withFileTypes: true })
-      .filter((d) => d.isFile() && VIDEO.test(d.name))
+      .filter((d) => d.isFile() && kind.test(d.name))
       .map((d) => d.name)
       .sort((a, b) => a.localeCompare(b, 'es', { numeric: true }));
   } catch {
     return [];
   }
 }
+
+const videosIn = (folder: string) => filesIn(folder, VIDEO);
+const mediaIn = (folder: string) => filesIn(folder, MEDIA);
 
 const url = (folder: string, file: string) => `/Media/${folder}/${file}`;
 
@@ -42,7 +47,7 @@ export function mejoresVideos(): VideoItem[] {
 }
 
 const firstIn = (folder: string) => {
-  const f = videosIn(folder)[0];
+  const f = mediaIn(folder)[0];
   return f ? url(folder, f) : '';
 };
 
@@ -51,6 +56,6 @@ export function contenidoInicio() {
     videos: mejoresVideos(),
     servicios: servicios.map((s) => ({ titulo: s.titulo, texto: s.texto, media: firstIn(s.carpeta) })),
     proceso: proceso.map((p) => ({ paso: p.paso, texto: p.texto, media: firstIn(p.carpeta) })),
-    planesClips: videosIn(planes.carpeta).map((f) => url(planes.carpeta, f)),
+    planesClips: mediaIn(planes.carpeta).map((f) => url(planes.carpeta, f)),
   };
 }

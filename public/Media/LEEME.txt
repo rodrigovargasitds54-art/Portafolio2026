@@ -1,0 +1,37 @@
+CÓMO USAR ESTAS CARPETAS
+========================
+
+Cada carpeta llena una parte de la página. Pon el archivo en la carpeta
+de la sección donde lo quieres y avisa a Claude para que lo publique.
+
+1 Foto y CV
+   Tu foto (Perfil.jpg) y tu CV (rodrigocv.pdf).
+   Para cambiarlos, reemplaza el archivo usando el MISMO nombre.
+
+2 Mejores videos
+   La pila de videos del inicio y la página "Todos los trabajos".
+   Solo videos (.mp4, .mov, .webm).
+   Un video nuevo aparece solo, al final, con el nombre del archivo
+   como título. Dile a Claude la marca, el tipo y la categoría.
+
+3 Servicios  (una carpeta por servicio)
+   1 Contenido para redes / 2 Filmmaking / 3 Videos con IA
+   Cada tarjeta muestra el PRIMER archivo de su carpeta.
+   Acepta videos o fotos (.jpg, .png, .webp).
+
+4 Proceso  (una carpeta por paso)
+   1 Brief / 2 Guion / 3 Rodaje / 4 Edicion
+   Igual que Servicios: se usa el primer archivo. Videos o fotos.
+
+5 Planes
+   Los clips que van cambiando en la sección Planes.
+   Salen en el orden del nombre: ponles 1, 2, 3, 4... al inicio.
+   El último queda de fondo. Videos o fotos.
+
+Sin usar
+   Archivos que la página NO muestra. Guarda aquí lo que quites.
+
+IMPORTANTE
+   - Ningún archivo puede pesar más de 100 MB (GitHub no lo acepta).
+   - Para cambiar el archivo de una tarjeta, deja solo el nuevo en su
+     carpeta y mueve el anterior a "Sin usar".

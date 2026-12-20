@@ -8,10 +8,35 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { cifras, enfoque, marcas, perfil, planes, servicios, sobreMi, trabajos, type VideoItem } from './data';
 
-type Tarjeta = { titulo: string; texto: string; media: string };
-type Paso = { paso: string; texto: string; media: string };
 import { ContactForm, PlanFolder, Roll, SwapArrow, VideoStack } from './components';
 import { goToPage, jumpTo, lockScroll, placeAt, prefersReduced } from './scroll';
+
+type Tarjeta = { titulo: string; texto: string; media: string };
+type Paso = { paso: string; texto: string; media: string };
+
+/* Muestra un video o una foto según el archivo que haya en la carpeta. */
+const IMG = /\.(jpe?g|png|webp|avif|gif)$/i;
+function Clip({
+  src,
+  className,
+  style,
+  loop,
+  videoRef,
+}: {
+  src: string;
+  className: string;
+  style?: React.CSSProperties;
+  loop?: boolean;
+  videoRef?: React.Ref<HTMLVideoElement>;
+}) {
+  if (!src) return <div className={className} style={style} />;
+  if (IMG.test(src))
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={encodeURI(src)} alt="" loading="lazy" decoding="async" className={className} style={style} />;
+  return (
+    <video ref={videoRef} src={`${encodeURI(src)}#t=1`} muted loop={loop} playsInline preload="metadata" className={className} style={style} />
+  );
+}
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 // En el celular la barra del navegador aparece y desaparece al hacer scroll:
@@ -802,13 +827,7 @@ export function ServicesStage({ tarjetas }: { tarjetas: Tarjeta[] }) {
       <div className="svc-cards absolute left-1/2 top-0 z-10 flex w-[min(92vw,820px)] -translate-x-1/2 flex-col gap-[34vh]">
         {tarjetas.map((s, i) => (
           <article key={s.titulo} className="glass flex flex-col gap-4 rounded-[26px] border border-white/70 p-3 shadow-[0_40px_80px_-40px_rgba(22,21,20,0.45)] md:flex-row md:p-3.5">
-            <video
-              src={s.media ? `${encodeURI(s.media)}#t=1` : undefined}
-              muted
-              playsInline
-              preload="metadata"
-              className="aspect-[4/3] w-full rounded-[18px] bg-night object-cover md:w-[46%]"
-            />
+            <Clip src={s.media} className="aspect-[4/3] w-full rounded-[18px] bg-night object-cover md:w-[46%]" />
             <div className="flex flex-col px-2 pb-2 md:py-3 md:pr-4">
               <span className="label text-smoke">{String(i + 1).padStart(2, '0')}</span>
               <h3 className="wide t-sub mt-1 font-semibold">{s.titulo}</h3>
@@ -880,7 +899,7 @@ export function ProcessStage({ pasos }: { pasos: Paso[] }) {
           {pasos.map((p, i) => (
             <li key={p.paso} className="pr-step">
               <div className="relative overflow-hidden rounded-[16px] bg-night">
-                <video src={p.media ? `${encodeURI(p.media)}#t=1` : undefined} muted playsInline preload="metadata" className="aspect-[16/10] w-full object-cover opacity-80" />
+                <Clip src={p.media} className="aspect-[16/10] w-full object-cover opacity-80" />
                 <div className="absolute inset-0 bg-gradient-to-t from-night/70 to-transparent" />
                 <span className="wide absolute bottom-3 left-4 text-[clamp(1.2rem,1.8vw,1.6rem)] font-semibold text-bone">{p.paso}</span>
               </div>
@@ -989,14 +1008,11 @@ export function PlanesStage({ clips }: { clips: string[] }) {
     <section id="planes" ref={root} className="relative h-[100svh] overflow-hidden bg-bone">
       <div className="pl-frame absolute inset-0 overflow-hidden bg-night">
         {clips.map((c, i) => (
-          <video
+          <Clip
             key={c}
-            ref={i === clips.length - 1 ? last : undefined}
-            src={`${encodeURI(c)}#t=1`}
-            muted
+            src={c}
             loop
-            playsInline
-            preload="metadata"
+            videoRef={i === clips.length - 1 ? last : undefined}
             className="pl-clip absolute inset-0 h-full w-full object-cover"
             style={{ opacity: i === 0 ? 1 : 0 }}
           />
